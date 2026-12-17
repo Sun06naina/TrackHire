@@ -118,4 +118,41 @@ MongoDB stores application details including:
 ## Author
 
 Developed as a MERN Stack project.
- 
+ ## Screenshots
+
+### Dashboard
+![TrackHire Dashboard](screenshots/dashboard.png)
+
+### Applications
+![Applications Table](screenshots/applications.png)
+
+### Add Application
+![Add Application Form](screenshots/add-application.png)
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[User] --> B[React Frontend]
+    B --> C[Axios API Requests]
+    C --> D[Express.js REST API]
+    D --> E[Application Controller]
+    E --> F[Mongoose Model]
+    F --> G[(MongoDB Database)]
+
+    G --> F
+    F --> E
+    E --> D
+    D --> C
+    C --> B
+    B --> A
+```
+
+## Application Workflow
+
+1. User interacts with the React frontend.
+2. Axios sends HTTP requests to the Express backend.
+3. Express routes direct requests to the application controller.
+4. The controller performs operations using Mongoose.
+5. MongoDB stores and retrieves application records.
+6. The backend returns responses to the frontend.
