@@ -1,69 +1,47 @@
-TrackHire – Job Application Tracker
+# TrackHire – Job Application Tracker
 
 TrackHire is a MERN stack web application that helps job seekers organize, monitor, and manage their job applications from one dashboard.
 
-Features
+## Features
 
-Add new job applications.
+- Add new job applications.
+- View all saved applications.
+- Edit existing application details.
+- Delete applications.
+- Search by company, role, or location.
+- Filter applications by status.
+- Dashboard statistics for application progress.
+- Visual application status chart.
+- Export application records to CSV.
+- Backend validation and error handling.
 
-View all saved applications.
+## Technologies Used
 
-Edit existing application details.
+**Frontend**
+- React.js
+- JavaScript
+- HTML5
+- CSS3
+- Axios
+- Recharts
 
-Delete applications.
+**Backend**
+- Node.js
+- Express.js
 
-Search by company, role, or location.
+**Database**
+- MongoDB
+- Mongoose
 
-Filter applications by status.
+**Development Tools**
+- Visual Studio Code
+- Postman
+- Git and GitHub
+- Code0 VS Code Extension
 
-Dashboard statistics for application progress.
+## Project Structure
 
-Visual application status chart.
-
-Export application records to CSV.
-
-Backend validation and error handling.
-
-Technologies Used
-
-Frontend
-
-React.js
-
-JavaScript
-
-HTML5
-
-CSS3
-
-Axios
-
-Recharts
-
-Backend
-
-Node.js
-
-Express.js
-
-Database
-
-MongoDB
-
-Mongoose
-
-Development Tools
-
-Visual Studio Code
-
-Postman
-
-Git and GitHub
-
-Code0 VS Code Extension
-
-Project Structure
-
+```text
 TrackHire/
 ├── client/
 │   └── src/
@@ -96,132 +74,106 @@ TrackHire/
 │
 ├── README.md
 └── CODE0.USAGE.md
+```
 
-Installation and Setup
+## Installation and Setup
 
-1. Clone the Repository
+### 1. Clone the Repository
 
+```bash
 git clone https://github.com/Sun06naina/TrackHire.git
 cd TrackHire
+```
 
-2. Backend Setup
+### 2. Backend Setup
 
 Open a terminal and run:
 
+```bash
 cd server
 npm install
+```
 
-Create a .env file inside the server folder:
+Create a `.env` file inside the server folder:
 
+```env
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/trackhire
+```
 
 Start the backend:
 
+```bash
 npm run dev
+```
 
-Backend URL: http://localhost:5000
+Backend URL: `http://localhost:5000`
 
-3. Frontend Setup
+### 3. Frontend Setup
 
 Open another terminal:
 
+```bash
 cd client
 npm install
 npm run dev
+```
 
-Frontend URL: http://localhost:5173
+Frontend URL: `http://localhost:5173`
 
-Note: Make sure MongoDB is running before starting the backend.
+**Note:** Make sure MongoDB is running before starting the backend.
 
-API Endpoints
+## API Endpoints
 
-Base URL: http://localhost:5000/api/applications
+Base URL: `http://localhost:5000/api/applications`
 
-Method
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Get all applications |
+| GET | `/:id` | Get application by ID |
+| POST | `/` | Create an application |
+| PUT | `/:id` | Update an application |
+| DELETE | `/:id` | Delete an application |
 
-Endpoint
-
-Description
-
-GET
-
-/
-
-Get all applications
-
-GET
-
-/:id
-
-Get application by ID
-
-POST
-
-/
-
-Create an application
-
-PUT
-
-/:id
-
-Update an application
-
-DELETE
-
-/:id
-
-Delete an application
-
-Application Statuses
+## Application Statuses
 
 TrackHire supports the following application statuses:
 
-Applied
+- Applied
+- Interview
+- Selected
+- Rejected
 
-Interview
-
-Selected
-
-Rejected
-
-Database
+## Database
 
 MongoDB stores the following application details:
 
-Company name
+- Company name
+- Job role
+- Location
+- Package
+- Application status
+- Applied date
+- Job link
+- Notes
 
-Job role
+## Screenshots
 
-Location
+### Dashboard
 
-Package
+![TrackHire Dashboard](screenshots/dashboard.png)
 
-Application status
+### Applications
 
-Applied date
+![Applications Table](screenshots/applications.png)
 
-Job link
+### Add Application
 
-Notes
+![Add Application Form](screenshots/add-application.png)
 
-Screenshots
+## System Architecture
 
-Dashboard
-
-
-
-Applications
-
-
-
-Add Application
-
-
-
-System Architecture
-
+```mermaid
 flowchart TD
     A[User] --> B[React Frontend]
     B --> C[Axios API Requests]
@@ -234,39 +186,30 @@ flowchart TD
     E --> D
     D --> C
     C --> B
-    B --> A
+```
 
-Application Workflow
+## Application Workflow
 
-The user interacts with the React frontend.
+1. The user interacts with the React frontend.
+2. Axios sends HTTP requests to the Express backend.
+3. Express routes direct requests to the application controller.
+4. The controller performs database operations using Mongoose.
+5. MongoDB stores and retrieves application records.
+6. The backend sends responses to the frontend.
+7. The frontend updates the dashboard with the latest information.
 
-Axios sends HTTP requests to the Express backend.
+## Future Enhancements
 
-Express routes direct requests to the application controller.
+- User authentication and authorization.
+- Application reminders.
+- Advanced sorting and date filters.
+- Cloud deployment.
+- Advanced analytics.
 
-The controller performs database operations using Mongoose.
+## Author
 
-MongoDB stores and retrieves application records.
-
-The backend sends responses to the frontend.
-
-The frontend updates the dashboard with the latest information.
-
-Future Enhancements
-
-User authentication and authorization.
-
-Application reminders.
-
-Advanced sorting and date filters.
-
-Cloud deployment.
-
-Advanced analytics.
-
-Author
 Mogasala Sunaina
 
-GitHub: https://github.com/Sun06naina
+GitHub: [Sunaina Mogasala](https://github.com/Sun06naina)
 
-Repository: https://github.com/Sun06naina/TrackHire
+Repository: [TrackHire](https://github.com/Sun06naina/TrackHire)
