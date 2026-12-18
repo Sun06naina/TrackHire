@@ -44,11 +44,13 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
-  // Fetch applications
+  // Fetch applications from the backend
   const fetchApplications = async () => {
     try {
       const response = await getApplications();
-      setApplications(response.data.data);
+
+      const data = response.data.data;
+      setApplications(Array.isArray(data) ? data : []);
       setError("");
     } catch (err) {
       setError("Could not load applications. Check your backend.");
@@ -63,15 +65,19 @@ function App() {
 
   // Handle input changes
   const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value
-    });
+    const { name, value } = e.target;
+
+    setForm((previousForm) => ({
+      ...previousForm,
+      [name]: value
+    }));
   };
 
-  // Add or update application with validation
+  // Add or update an application
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    setError("");
 
     if (!form.company.trim()) {
       alert("Please enter the company name.");
@@ -83,19 +89,23 @@ function App() {
       return;
     }
 
-    if (form.package !== "" && Number(form.package) < 0) {
-      alert("Package cannot be negative.");
+    const packageValue =
+      form.package === "" ? 0 : Number(form.package);
+
+    if (!Number.isFinite(packageValue) || packageValue < 0) {
+      alert("Please enter a valid non-negative package.");
       return;
     }
 
-    try {
-      const applicationData = {
-        ...form,
-        company: form.company.trim(),
-        role: form.role.trim(),
-        package: Number(form.package) || 0
-      };
+    const applicationData = {
+      ...form,
+      company: form.company.trim(),
+      role: form.role.trim(),
+      package: packageValue
+    };
 
+    // Save the application
+    try {
       if (editingId) {
         await updateApplication(editingId, applicationData);
         alert("Application updated successfully!");
@@ -112,26 +122,28 @@ function App() {
       setEditingId(null);
       setShowForm(false);
 
-      await fetchApplications();
-
     } catch (err) {
       setError(
         err.response?.data?.message ||
         "Unable to save application. Please try again."
       );
+      return;
     }
+
+    // Refresh the application list separately
+    await fetchApplications();
   };
 
   // Edit application
   const handleEdit = (app) => {
     setForm({
-      company: app.company,
-      role: app.role,
+      company: app.company || "",
+      role: app.role || "",
       location: app.location || "",
       package: app.package ?? "",
-      status: app.status,
+      status: app.status || "Applied",
       appliedDate: app.appliedDate
-        ? app.appliedDate.slice(0, 10)
+        ? new Date(app.appliedDate).toISOString().slice(0, 10)
         : "",
       jobLink: app.jobLink || "",
       notes: app.notes || ""
@@ -160,29 +172,41 @@ function App() {
       return;
     }
 
+    setError("");
+
     try {
       await deleteApplication(id);
       await fetchApplications();
     } catch (err) {
-      setError("Unable to delete application.");
+      setError(
+        err.response?.data?.message ||
+        "Unable to delete application."
+      );
     }
   };
 
   // Count applications by status
   const countStatus = (status) =>
-    applications.filter((app) => app.status === status).length;
+    applications.filter(
+      (app) => (app?.status || "Applied") === status
+    ).length;
 
   // Search and filter applications
   const filteredApplications = applications.filter((app) => {
     const search = searchTerm.toLowerCase();
 
+    const company = String(app?.company || "").toLowerCase();
+    const role = String(app?.role || "").toLowerCase();
+    const location = String(app?.location || "").toLowerCase();
+    const status = app?.status || "Applied";
+
     const matchesSearch =
-      app.company.toLowerCase().includes(search) ||
-      app.role.toLowerCase().includes(search) ||
-      (app.location || "").toLowerCase().includes(search);
+      company.includes(search) ||
+      role.includes(search) ||
+      location.includes(search);
 
     const matchesStatus =
-      statusFilter === "All" || app.status === statusFilter;
+      statusFilter === "All" || status === statusFilter;
 
     return matchesSearch && matchesStatus;
   });
@@ -315,6 +339,7 @@ function App() {
                       appliedDate: new Date().toISOString().slice(0, 10)
                     });
                     setEditingId(null);
+                    setError("");
                     setShowForm(true);
                   }
                 }}
@@ -474,39 +499,43 @@ function App() {
                 </thead>
 
                 <tbody>
-                  {filteredApplications.map((app) => (
-                    <tr key={app._id}>
-                      <td>{app.company}</td>
-                      <td>{app.role}</td>
-                      <td>{app.location || "-"}</td>
-                      <td>{app.package} LPA</td>
-                      <td>
-                        {app.appliedDate
-                          ? new Date(app.appliedDate).toLocaleDateString()
-                          : "-"}
-                      </td>
-                      <td>
-                        <span className={`status ${app.status.toLowerCase()}`}>
-                          {app.status}
-                        </span>
-                      </td>
-                      <td>
-                        <button
-                          className="edit-btn"
-                          onClick={() => handleEdit(app)}
-                        >
-                          Edit
-                        </button>
+                  {filteredApplications.map((app) => {
+                    const status = app?.status || "Applied";
 
-                        <button
-                          className="delete-btn"
-                          onClick={() => handleDelete(app._id)}
-                        >
-                          Delete
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                    return (
+                      <tr key={app._id}>
+                        <td>{app.company || "-"}</td>
+                        <td>{app.role || "-"}</td>
+                        <td>{app.location || "-"}</td>
+                        <td>{app.package ?? 0} LPA</td>
+                        <td>
+                          {app.appliedDate
+                            ? new Date(app.appliedDate).toLocaleDateString()
+                            : "-"}
+                        </td>
+                        <td>
+                          <span className={`status ${status.toLowerCase()}`}>
+                            {status}
+                          </span>
+                        </td>
+                        <td>
+                          <button
+                            className="edit-btn"
+                            onClick={() => handleEdit(app)}
+                          >
+                            Edit
+                          </button>
+
+                          <button
+                            className="delete-btn"
+                            onClick={() => handleDelete(app._id)}
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
